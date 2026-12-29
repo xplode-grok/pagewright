@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>writing-pages · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>Writing pages</h1>
+<p>A page is <code>page.tsx</code> plus <code>manifest.json</code>.</p>
+<pre><code>import { Page, PageHeader, Body } from "@pagewright/sdk";
+
+export default function Hello() {
+  return (
+    &lt;Page&gt;
+      &lt;PageHeader kicker="Platform" title="Hello" summary="A plain page." /&gt;
+      &lt;Body&gt;Ready for review.&lt;/Body&gt;
+    &lt;/Page&gt;
+  );
+}</code></pre>
+<pre><code>{
+  "title": "Hello",
+  "description": "A plain page.",
+  "capabilities": [],
+  "baseVersion": null
+}</code></pre>
+<p>Import only <code>react</code> and <code>@pagewright/sdk</code>. Render only kit components. Declare <code>page.kv</code> before calling <code>usePageStore</code>, and <code>nav.external</code> before opening an outside link.</p>
+<p>Call <code>validate_page</code>, fix every violation, then <code>push_page</code>. A reviewer who did not push the version must approve it.</p>
+<p>See <a href="sdk.md">SDK and kit</a>, <a href="manifest.md">Manifest</a>, and <a href="guidelines.md">Guidelines</a>.</p>
+</main>
+</body>
+</html>

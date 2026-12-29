@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>manifest · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>Manifest</h1>
+<p>Every page push includes <code>manifest.json</code>.</p>
+<pre><code>{
+  "title": "Service health",
+  "description": "On-call board for the platform shift.",
+  "capabilities": [],
+  "baseVersion": null
+}</code></pre>
+<h2>Fields</h2>
+<h3>title</h3>
+<p>Required string, 1 to 120 characters. Shown in the page tree and review queue.</p>
+<h3>description</h3>
+<p>Required string, at most 500 characters. Used by reviewers. It may be empty.</p>
+<h3>capabilities</h3>
+<p>Required array of strings. v0.1 accepts only:</p>
+<ul>
+<li><code>page.kv</code> — the page may call <code>usePageStore</code></li>
+<li><code>nav.external</code> — the page may open a confirmed external link</li>
+</ul>
+<p>Unknown values fail <code>manifest/capability</code>. Duplicate values are ignored.</p>
+<h3>baseVersion</h3>
+<p>Required. Use <code>null</code> when the page has no published version. When updating a published page, set this to the current version id from <code>get_page</code>. A mismatch rejects the push so two authors cannot silently overwrite each other.</p>
+<h2>Size</h2>
+<p><code>manifest.json</code> must be at most 8 KB. <code>page.tsx</code> must be at most 48 KB.</p>
+</main>
+</body>
+</html>

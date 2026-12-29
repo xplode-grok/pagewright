@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>self-hosting · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>Self-hosting</h1>
+<p>Pagewright needs Node.js 22 or newer.</p>
+<h2>Local trial</h2>
+<pre><code>npm ci
+npm run build
+PAGEWRIGHT_DEV_OIDC=1 PAGEWRIGHT_PUBLIC_URL=http://127.0.0.1:8787 npm start</code></pre>
+<p>Open http://127.0.0.1:8787 and sign in as Maya Chen or Jonah Ellis. The process binds <code>127.0.0.1</code> by default. The local OIDC provider is off unless <code>PAGEWRIGHT_DEV_OIDC=1</code>, is refused unless <code>PAGEWRIGHT_PUBLIC_URL</code> is a loopback address, and is refused when <code>NODE_ENV=production</code>.</p>
+<p>Docker trial, published only on loopback:</p>
+<pre><code>docker compose up --build</code></pre>
+<h2>Production compose</h2>
+<p>Copy <code>.env.example</code> to <code>.env</code>, fill in real values, then:</p>
+<pre><code>docker compose -f docker-compose.prod.yml up --build</code></pre>
+<p>The production file does not enable the development provider. Put a reverse proxy in front of the container. The sample compose file exposes port 8787 to the compose network and does not publish it on the host. Inside the container the process binds <code>0.0.0.0</code> so the proxy can reach it.</p>
+<p>The container runs as the non-root <code>node</code> user. The image installs runtime dependencies only, including TypeScript and esbuild for page checks, and leaves <code>/app</code> non-writable.</p>
+<h2>Environment variables</h2>
+<table><thead><tr><th>Name</th><th>Required</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>NODE_ENV</code></td><td>production yes</td><td><code>production</code> refuses the development provider and requires secrets.</td></tr>
+<tr><td><code>PORT</code></td><td>no</td><td>Listen port. Default <code>8787</code>.</td></tr>
+<tr><td><code>PAGEWRIGHT_BIND</code></td><td>no</td><td>Listen address. Default <code>127.0.0.1</code>. Docker images set <code>0.0.0.0</code>.</td></tr>
+<tr><td><code>PAGEWRIGHT_PUBLIC_URL</code></td><td>yes in production</td><td>Browser origin, no trailing slash. Used for OIDC redirects and sandbox ancestors. Production requires <code>https://</code>.</td></tr>
+<tr><td><code>PAGEWRIGHT_DATA_DIR</code></td><td>no</td><td>SQLite directory. Default <code>./data</code>.</td></tr>
+<tr><td><code>PAGEWRIGHT_SECRET</code></td><td>yes in production</td><td>HMAC secret for sessions and frame tickets. Production requires at least 32 characters and rejects documented placeholders.</td></tr>
+<tr><td><code>PAGEWRIGHT_OIDC_ISSUER</code></td><td>yes in production</td><td>Issuer URL. Production requires <code>https://</code>.</td></tr>
+<tr><td><code>PAGEWRIGHT_OIDC_CLIENT_ID</code></td><td>yes in production</td><td>Confidential client id.</td></tr>
+<tr><td><code>PAGEWRIGHT_OIDC_CLIENT_SECRET</code></td><td>yes in production</td><td>Confidential client secret.</td></tr>
+<tr><td><code>PAGEWRIGHT_ADMIN_ISSUER</code></td><td>recommended</td><td>Issuer of the first admin.</td></tr>
+<tr><td><code>PAGEWRIGHT_ADMIN_SUBJECT</code></td><td>recommended</td><td>Subject of the first admin.</td></tr>
+<tr><td><code>PAGEWRIGHT_ALLOWED_EMAIL_DOMAINS</code></td><td>no</td><td>Comma-separated email domains allowed to sign in.</td></tr>
+<tr><td><code>PAGEWRIGHT_SANDBOX_ORIGIN</code></td><td>no</td><td>Optional separate origin for sandbox frames.</td></tr>
+<tr><td><code>PAGEWRIGHT_DEV_OIDC</code></td><td>no</td><td><code>1</code> enables the local provider. Forbidden in production and on non-loopback public URLs.</td></tr>
+<tr><td><code>PAGEWRIGHT_ROOT</code></td><td>no</td><td>Project root for SDK, fonts, and built UI. Default is the process cwd.</td></tr>
+</tbody></table>
+<h2>Reverse proxy</h2>
+<p>Terminate TLS at the proxy. Forward <code>Host</code> and the original scheme. Set <code>PAGEWRIGHT_PUBLIC_URL</code> to the public HTTPS origin.</p>
+<p>Example nginx location:</p>
+<pre><code>location / {
+  proxy_pass http://127.0.0.1:8787;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}</code></pre>
+<p>Do not strip cookies. Session cookies are <code>HttpOnly</code> and <code>SameSite=Lax</code>. They are <code>Secure</code> when <code>PAGEWRIGHT_PUBLIC_URL</code> starts with <code>https://</code>.</p>
+<p>If you set <code>PAGEWRIGHT_SANDBOX_ORIGIN</code>, proxy that origin to the same app and keep it distinct from the UI origin.</p>
+<h2>Backup</h2>
+<p>Stop writes or copy a consistent SQLite snapshot:</p>
+<pre><code>sqlite3 data/pagewright.sqlite ".backup data/pagewright-backup.sqlite"</code></pre>
+<p>Also keep <code>PAGEWRIGHT_SECRET</code>. Frame tickets and any derived HMACs depend on it. Store the OIDC client secret separately.</p>
+<h2>Upgrade</h2>
+<ol>
+<li>Read the release notes.</li>
+<li>Back up the database and secret.</li>
+<li>Install the new version with <code>npm ci</code> and <code>npm run build</code>, or rebuild the image.</li>
+<li>Start the server. Schema creation is additive for v0.1.</li>
+<li>Sign in and open a published page to confirm the sandbox still loads.</li>
+</ol>
+<p>Do not enable <code>PAGEWRIGHT_DEV_OIDC</code> on an upgraded production host.</p>
+</main>
+</body>
+</html>

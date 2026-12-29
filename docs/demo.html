@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>demo · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>In-browser demo</h1>
+<p>The static demo is labeled as fictional data. It reuses the real UI, static checks, approval rules, and sandbox runtime over an in-memory backend.</p>
+<p>On first load the demo explains the product and the review loop. Visitors can enter as Maya Chen or Jonah Ellis, open sample pages for operations, platform, and finance, simulate a passing and a failing MCP push, and approve as the second person.</p>
+<p>The demo executes only its built-in sample bundles, always inside an opaque-origin iframe with <code>sandbox="allow-scripts"</code>. Sample documents are loaded with <code>srcdoc</code>. They are not published as standalone HTML files. The demo does not take code or HTML from the URL or from storage. It has no service worker and makes no third-party requests.</p>
+<p>Docs for the demo are under <code>docs/</code> on the same site and use the same type and glass styling.</p>
+<p>The published site is meant to be served under <code>/pagewright/</code>. The built files, including <code>.nojekyll</code>, can be placed at the root of a <code>gh-pages</code> branch. GitHub Pages then serves that branch at <code>https://xplode-grok.github.io/pagewright/</code>.</p>
+</main>
+</body>
+</html>

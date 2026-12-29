@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>security · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>Security model and limits</h1>
+<p>Treat every page as hostile, including pages a reviewer approved.</p>
+<h2>Boundary</h2>
+<ul>
+<li>Pages render in an iframe with <code>sandbox="allow-scripts"</code> only. <code>allow-same-origin</code> is never set.</li>
+<li>The sandbox response also sends CSP <code>sandbox allow-scripts</code>, so opening a frame URL directly is still an opaque origin.</li>
+<li>Only <code>/sandbox/frame</code> is a sandbox document. Other <code>/sandbox/*</code> paths return 404 and keep the app security headers.</li>
+<li>The sandbox document sends a CSP that blocks network connections, forms, workers, and nested frames.</li>
+<li>Fonts inside the sandbox are inlined as <code>data:</code> WOFF2. The frame does not fetch host font URLs.</li>
+<li>The host accepts one <code>pw-sandbox-boot</code> message per frame and then talks through a <code>MessageChannel</code> port. A second boot or a second iframe load tears the frame down.</li>
+<li>External links are confirmed only when the live or previewed version declares <code>nav.external</code>.</li>
+<li>The page never receives a session cookie or MCP token.</li>
+<li>On the default same-origin deployment, a frame ticket is not enough. The request must also carry the session of the user named in the ticket.</li>
+<li>Frame responses send <code>Cache-Control: no-store</code>.</li>
+<li>Optional <code>PAGEWRIGHT_SANDBOX_ORIGIN</code> serves the frame from a separate origin. The app CSP <code>frame-src</code> then includes that origin. In that mode the ticket remains a short-lived bearer capability because the app cookie is not sent cross-site.</li>
+</ul>
+<h2>Untrusted source</h2>
+<p>Typechecking and bundling do not execute page code. The typecheck host reads only the page source, the SDK, React types, and the TypeScript libraries. Triple-slash references and imports outside the allowlist are rejected. Source or manifest over the size budget is rejected immediately, without linting. Remaining checks run in a worker with a timeout, a memory cap, a small global concurrency limit, and a per-token cap. Request bodies are limited by actual byte count, including chunked uploads and requests that send <code>Content-Length</code>. MCP bodies have a tighter cap.</p>
+<h2>Sign-in and sessions</h2>
+<p>The server binds <code>127.0.0.1</code> unless <code>PAGEWRIGHT_BIND</code> is set. The development OIDC provider is allowed only when <code>PAGEWRIGHT_PUBLIC_URL</code> is a loopback address.</p>
+<p>OIDC <code>state</code> and PKCE are bound to a short-lived HttpOnly <code>pw_login</code> cookie. The callback requires that cookie. The ID token issuer must match the configured issuer. An email claim is accepted only when <code>email_verified</code> is true.</p>
+<p>Every <code>/api</code> route except <code>/api/me</code> requires a session. Mutating routes also require CSRF. MCP tokens are refused on browser APIs. A successful OIDC sign-in creates a user record. It does not grant space membership.</p>
+<p>Expired pending logins and sessions are deleted on later sign-in writes. Pending logins are also capped.</p>
+<p>In production, <code>PAGEWRIGHT_PUBLIC_URL</code> and <code>PAGEWRIGHT_OIDC_ISSUER</code> must be HTTPS, and <code>PAGEWRIGHT_SECRET</code> must be a long non-placeholder value.</p>
+<h2>Capabilities</h2>
+<p>v0.1 supports per-page key-value storage and user-confirmed external links. The host draws the confirmation and shows the real URL. A page may store a limited number of keys.</p>
+<h2>Review</h2>
+<p>Every version, including edits, starts pending. The person who pushed it cannot approve it. Only a human session can approve, reject, or roll back. Concurrent approvals fail once the version is no longer pending.</p>
+<p>Approval also fails with HTTP 409 unless the version's parent is still the live version. The review diff is against the live page, and the UI marks a stale version. <code>push_page</code> refuses a <code>parentId</code> from another space and rechecks <code>baseVersion</code> against the live page at insert time.</p>
+<p>Rollback to a previously approved version is allowed for a reviewer or admin without a second approval, because that version already passed review. The action is audited.</p>
+<h2>Residual risks</h2>
+<ul>
+<li>A sandboxed frame can still try to navigate itself. Pagewright tears the frame down after a second load. It cannot navigate the top window without a sandbox flag that Pagewright does not grant.</li>
+<li>Browsers do not all honor a CSP control for WebRTC. A sandboxed page might still open a WebRTC connection even though ordinary network fetches are blocked.</li>
+<li>A separate sandbox origin makes the frame ticket a bearer capability for that version until it expires.</li>
+<li>Opaque origins and browser sandbox bugs are outside Pagewright's control.</li>
+<li>Review quality depends on the person reading the diff.</li>
+<li>Docker publishes the process on the container network, so the image sets <code>PAGEWRIGHT_BIND=0.0.0.0</code>. The local trial compose file still publishes only on host loopback.</li>
+</ul>
+<p>Static checks can be bypassed by a determined author if a rule is incomplete. That is why the sandbox stays in place after approval.</p>
+</main>
+</body>
+</html>

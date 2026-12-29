@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>architecture · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>Architecture</h1>
+<p>Pagewright is a single-organization TypeScript server with SQLite, a React web UI, and a static demo.</p>
+<h2>Request paths</h2>
+<ul>
+<li>The browser UI talks to <code>/api/*</code> with a session cookie and a CSRF header.</li>
+<li>An AI client talks only to <code>/mcp</code> with a bearer token.</li>
+<li>A published or pending page is rendered only through <code>/sandbox/frame</code>.</li>
+<li>Sign-in uses the authorization code flow against the configured OIDC issuer.</li>
+</ul>
+<h2>Authoring loop</h2>
+<ol>
+<li>An editor mints an MCP token for one space.</li>
+<li>The AI calls <code>get_guidelines</code>, writes <code>page.tsx</code> and <code>manifest.json</code>, then <code>validate_page</code>.</li>
+<li><code>push_page</code> runs the same checks. On success it stores an immutable pending version. It never publishes.</li>
+<li>A different person with reviewer or admin role opens Review, reads the diff against the live page and the sandbox preview, and approves or rejects.</li>
+<li>Approval makes that version the live page only if its parent is still the live version. A stale approval is refused.</li>
+</ol>
+<h2>Runtime</h2>
+<p>Page code is never executed in the server process. The server typechecks and bundles the source, then serves the bundle inside an iframe with <code>sandbox="allow-scripts"</code>. The host and the frame talk through a <code>MessageChannel</code> port.</p>
+<h2>Storage</h2>
+<p>SQLite holds users, sessions, spaces, memberships, pages, versions, hashed MCP tokens, page key-value data, and the audit log. The data directory is <code>PAGEWRIGHT_DATA_DIR</code>.</p>
+<h2>Roles</h2>
+<ul>
+<li><code>viewer</code> can read published pages in a space.</li>
+<li><code>editor</code> can mint tokens and push pages.</li>
+<li><code>reviewer</code> can approve, reject, and roll back.</li>
+<li><code>admin</code> can manage members and spaces.</li>
+</ul>
+<p>Organization admin is separate from space admin. The first admin is the configured issuer and subject.</p>
+</main>
+</body>
+</html>

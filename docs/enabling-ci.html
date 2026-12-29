@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>enabling-ci · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>Enabling CI and Pages workflows</h1>
+<p>This repository does not contain files under <code>.github/workflows/</code>. Ready-to-enable templates live in <code>ci/</code>.</p>
+<p>To enable them later, copy:</p>
+<ul>
+<li><code>ci/ci.yml</code> to <code>.github/workflows/ci.yml</code></li>
+<li><code>ci/pages.yml</code> to <code>.github/workflows/pages.yml</code></li>
+</ul>
+<p>The same checks are available now as npm scripts:</p>
+<pre><code>npm ci
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+npm run build:demo
+npm run test:demo</code></pre>
+<p><code>npm run test:e2e</code> and <code>npm run test:demo</code> build missing assets first, so they work from a fresh clone after <code>npm ci</code>.</p>
+<p><code>ci/pages.yml</code> builds the static demo and deploys it with GitHub Pages. The initial deploy can also publish the contents of <code>pagewright-pages.tar.gz</code> to the root of a <code>gh-pages</code> branch. That archive already includes <code>.nojekyll</code>.</p>
+</main>
+</body>
+</html>

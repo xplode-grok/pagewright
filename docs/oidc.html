@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>oidc · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>OIDC setup</h1>
+<p>Pagewright requires OpenID Connect. There is no username and password path.</p>
+<p>The server uses the authorization code flow with PKCE, <code>state</code>, and <code>nonce</code>. Login stores a short-lived HttpOnly <code>pw_login</code> cookie and requires that cookie on <code>/auth/callback</code>. It validates the ID token issuer as an exact match, plus audience, expiry, signature, and nonce. An email claim is used only when <code>email_verified</code> is true. The signed-in identity is the pair of issuer and subject.</p>
+<h2>Redirect URI</h2>
+<p>Register a confidential client with this exact redirect URI:</p>
+<pre><code>https://your-pagewright.example/auth/callback</code></pre>
+<p>Local trial:</p>
+<pre><code>http://127.0.0.1:8787/auth/callback</code></pre>
+<p><code>PAGEWRIGHT_PUBLIC_URL</code> must match the origin the browser uses. The callback path is always <code>/auth/callback</code>.</p>
+<p>Request scopes <code>openid profile email</code>.</p>
+<p>Use an HTTPS issuer in production. HTTP issuers are accepted only for local development, such as the optional built-in provider, and that provider is allowed only on a loopback public URL.</p>
+<h2>Who may sign in</h2>
+<p>Any account that can complete sign-in at the configured issuer can receive a Pagewright user record. That does not grant space membership. An admin must add the person to a space.</p>
+<p>Optional <code>PAGEWRIGHT_ALLOWED_EMAIL_DOMAINS</code> is a comma-separated allowlist. When it is set, the ID token must include a verified email in one of those domains.</p>
+<h2>First admin</h2>
+<p>Set:</p>
+<ul>
+<li><code>PAGEWRIGHT_ADMIN_ISSUER</code> to the same value as <code>PAGEWRIGHT_OIDC_ISSUER</code></li>
+<li><code>PAGEWRIGHT_ADMIN_SUBJECT</code> to the admin user's <code>sub</code> claim</li>
+</ul>
+<p>After that person signs in once, they become the organization admin and can create spaces and assign roles.</p>
+<h2>How to find the admin subject</h2>
+<ol>
+<li>Sign in to the identity provider's admin console and open the user profile. Copy the subject or user id that the provider puts in the ID token <code>sub</code> claim.</li>
+<li>Or complete one sign-in, then query SQLite:</li>
+</ol>
+<pre><code>sqlite3 data/pagewright.sqlite "SELECT issuer, subject, display_name, email FROM users;"</code></pre>
+<ol>
+<li>Or, after the first admin exists, open Admin in Pagewright. The user list includes issuer and subject.</li>
+</ol>
+<p>Do not use email as the identity key. Email can change. Issuer plus subject cannot.</p>
+</main>
+</body>
+</html>

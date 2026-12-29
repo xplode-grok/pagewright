@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>guidelines · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>Guidelines</h1>
+<p>Guidelines version <code>2026.12.2</code>. SDK version <code>0.1.0</code>.</p>
+<p>The checker and this page come from the same rule list in <code>src/guidelines/catalog.ts</code>. <code>get_guidelines</code> returns the same list.</p>
+<p>Every check in v0.1 is static. A green check does not make a page safe. The iframe sandbox, CSP, and capability bridge are the security boundary. Page code is never executed in the server process.</p>
+<h2>Rules</h2>
+<h3>manifest/shape</h3>
+<p>manifest.json must declare title, description, capabilities, and baseVersion.</p>
+<ul>
+<li>Title: Manifest shape</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Emit a JSON object with title, description, capabilities (array), and baseVersion (string or null).</li>
+</ul>
+<h3>manifest/capability</h3>
+<p>Only page.kv and nav.external may be declared in v0.1.</p>
+<ul>
+<li>Title: Known capabilities</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Remove unknown capabilities. Declare page.kv only if the page stores data, and nav.external only if it opens outside links.</li>
+</ul>
+<h3>syntax/parse</h3>
+<p>page.tsx must parse as TypeScript with JSX.</p>
+<ul>
+<li>Title: Syntax</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Fix the syntax error at the reported line and validate again.</li>
+</ul>
+<h3>syntax/types</h3>
+<p>page.tsx must typecheck against React and the Pagewright SDK.</p>
+<ul>
+<li>Title: Types</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Fix the type error. Import components from @pagewright/sdk and match their props.</li>
+</ul>
+<h3>syntax/default-export</h3>
+<p>page.tsx must default-export a React component function.</p>
+<ul>
+<li>Title: Default export</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Add <code>export default function PageName() { ... }</code>.</li>
+</ul>
+<h3>import/allowlist</h3>
+<p>Pages may import only react and @pagewright/sdk.</p>
+<ul>
+<li>Title: Import allowlist</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Remove the import. Use React hooks and @pagewright/sdk components only.</li>
+</ul>
+<h3>security/forbidden-api</h3>
+<p>Pages must not use eval, Function, dynamic import, DOM sinks, network, storage, navigation, or frame escape APIs.</p>
+<ul>
+<li>Title: Forbidden APIs</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Delete the forbidden call. Use SDK components, usePageStore, and openExternal instead.</li>
+</ul>
+<h3>security/capability-use</h3>
+<p>usePageStore requires page.kv. openExternal and ExternalLink require nav.external.</p>
+<ul>
+<li>Title: Declared capabilities</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Add the matching capability to manifest.json, or stop using that SDK API.</li>
+</ul>
+<h3>design/kit-only</h3>
+<p>Pages must render kit components. Raw HTML elements, className, and style props are not allowed.</p>
+<ul>
+<li>Title: UI kit only</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Replace the element with a kit component such as Page, PageHeader, Section, Card, Button, or Table.</li>
+</ul>
+<h3>design/no-raw-color</h3>
+<p>Pages must not hard-code colors, font families, or CSS.</p>
+<ul>
+<li>Title: No raw colors or fonts</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Remove the raw value. The kit already applies the Pagewright design tokens.</li>
+</ul>
+<h3>a11y/control-name</h3>
+<p>Buttons and links need visible text. Fields need a label.</p>
+<ul>
+<li>Title: Control names</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Pass children to Button or ExternalLink, and a label to TextField or NumberField.</li>
+</ul>
+<h3>a11y/heading</h3>
+<p>Each page must include a PageHeader or Headline.</p>
+<ul>
+<li>Title: Page heading</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Add &lt;PageHeader title="..." /&gt; near the top of the page.</li>
+</ul>
+<h3>budget/source</h3>
+<p>page.tsx must be at most 48 KB and manifest.json at most 8 KB.</p>
+<ul>
+<li>Title: Source size</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Split the page or remove unused code.</li>
+</ul>
+<h3>budget/bundle</h3>
+<p>The built page bundle must be at most 750 KB.</p>
+<ul>
+<li>Title: Bundle size</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Remove unused data and keep the page small.</li>
+</ul>
+<h3>security/secret</h3>
+<p>Source must not contain private keys or obvious API tokens.</p>
+<ul>
+<li>Title: Secret scan</li>
+<li>Severity: error</li>
+<li>Check: static</li>
+<li>Fix: Remove the secret. Pages cannot hold credentials.</li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>index · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>Pagewright</h1>
+<p>Pagewright is a self-hosted wiki where every page is a small React app. Your own AI writes the page over MCP. Pagewright checks it against design and security guidelines. A second person must approve it before anyone can use it.</p>
+<p>This is an early release. It is not production-ready.</p>
+<p>Live demo: <a href="https://xplode-grok.github.io/pagewright/">https://xplode-grok.github.io/pagewright/</a></p>
+<p>Source: <a href="https://github.com/xplode-grok/pagewright">https://github.com/xplode-grok/pagewright</a></p>
+<h2>What v0.1 includes</h2>
+<ul>
+<li>OIDC sign-in</li>
+<li>Spaces, roles, and a page tree</li>
+<li>MCP tools: <code>get_guidelines</code>, <code>validate_page</code>, <code>push_page</code>, <code>list_pages</code>, <code>get_page</code></li>
+<li>Static guideline checks</li>
+<li>Second-person review, history, and rollback</li>
+<li>A sandboxed page runtime</li>
+<li>An audit log of pushes and review decisions</li>
+</ul>
+<h2>What v0.1 does not include</h2>
+<p>Postgres, object storage, realtime editing, SCIM, SAML, an egress proxy, and headless browser checks are out of scope. Static checks are hygiene. The sandbox is the security boundary.</p>
+<h2>Where to go next</h2>
+<ul>
+<li><a href="architecture.md">Architecture</a></li>
+<li><a href="self-hosting.md">Self-hosting</a></li>
+<li><a href="oidc.md">OIDC setup</a></li>
+<li><a href="mcp.md">Connecting an MCP client</a></li>
+<li><a href="writing-pages.md">Writing pages</a></li>
+<li><a href="sdk.md">SDK and kit</a></li>
+<li><a href="manifest.md">Manifest fields</a></li>
+<li><a href="guidelines.md">Guidelines</a></li>
+<li><a href="security.md">Security model</a></li>
+<li><a href="demo.md">Demo</a></li>
+</ul>
+</main>
+</body>
+</html>

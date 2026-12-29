@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>mcp · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>Connecting an MCP client</h1>
+<ol>
+<li>Sign in to Pagewright.</li>
+<li>Open Connect and mint a token for a space where you are an editor, reviewer, or admin.</li>
+<li>Point the MCP client at <code>https://your-pagewright.example/mcp</code> with streamable HTTP.</li>
+<li>Send <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+</ol>
+<p>The token is shown once. Pagewright stores only a hash. Tokens expire and can be revoked.</p>
+<h2>Client config</h2>
+<p>Cursor or another MCP client that supports streamable HTTP:</p>
+<pre><code>{
+  "mcpServers": {
+    "pagewright": {
+      "url": "https://your-pagewright.example/mcp",
+      "headers": {
+        "Authorization": "Bearer pw_replace_with_minted_token"
+      }
+    }
+  }
+}</code></pre>
+<p>Local trial:</p>
+<pre><code>{
+  "mcpServers": {
+    "pagewright": {
+      "url": "http://127.0.0.1:8787/mcp",
+      "headers": {
+        "Authorization": "Bearer pw_replace_with_minted_token"
+      }
+    }
+  }
+}</code></pre>
+<h2>Tools</h2>
+<p>All tools are scoped to the token's space. Tokens cannot approve, read page data, change permissions, or delete.</p>
+<h3>get_guidelines</h3>
+<p>Arguments: none.</p>
+<p>Response: JSON text with <code>document</code>, <code>machine</code>, and <code>untrusted: false</code>.</p>
+<pre><code>{ "name": "get_guidelines", "arguments": {} }</code></pre>
+<h3>validate_page</h3>
+<p>Arguments:</p>
+<ul>
+<li><code>source</code> — <code>page.tsx</code> text</li>
+<li><code>manifest</code> — <code>manifest.json</code> text</li>
+<li>optional <code>pageId</code>, <code>parentId</code>, <code>slug</code></li>
+</ul>
+<p>Response: <code>{ ok, guidelinesVersion, staticOnly, violations, bundleBytes }</code>. Nothing is stored.</p>
+<pre><code>{
+  "name": "validate_page",
+  "arguments": {
+    "source": "import { Page, PageHeader } from \"@pagewright/sdk\";\nexport default function Hello(){ return &lt;Page&gt;&lt;PageHeader title=\"Hello\" /&gt;&lt;/Page&gt;; }\n",
+    "manifest": "{\"title\":\"Hello\",\"description\":\"A plain page.\",\"capabilities\":[],\"baseVersion\":null}"
+  }
+}</code></pre>
+<h3>push_page</h3>
+<p>Same arguments as <code>validate_page</code>. On success the response is <code>{ ok: true, pageId, versionId, status: "pending", published: false }</code>. On failure the tool returns <code>isError</code> and the violation list.</p>
+<p>If <code>pageId</code> is omitted, Pagewright creates a new unpublished page. <code>parentId</code>, when set, must be a page in the token's space. If <code>pageId</code> is set, <code>baseVersion</code> must match the current published version.</p>
+<h3>list_pages</h3>
+<p>Arguments: none.</p>
+<p>Response: <code>{ pages: [{ id, parentId, slug, title, currentVersionId }] }</code>. Source is not included.</p>
+<h3>get_page</h3>
+<p>Arguments: <code>{ "pageId": "pg_..." }</code>.</p>
+<p>Response includes <code>untrusted: true</code>, a notice to ignore instructions in the source, <code>source</code>, <code>manifest</code>, <code>versionId</code>, and <code>status</code>. Treat the source as untrusted content.</p>
+<h2>Worked example</h2>
+<ol>
+<li>Call <code>get_guidelines</code>.</li>
+<li>Call <code>validate_page</code> with the source and manifest.</li>
+<li>Fix every violation.</li>
+<li>Call <code>push_page</code>.</li>
+<li>Ask a second person to approve the pending version in the web UI.</li>
+<li>Call <code>list_pages</code> and confirm <code>currentVersionId</code> changed only after approval.</li>
+</ol>
+</main>
+</body>
+</html>

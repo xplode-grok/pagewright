@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>">
+<title>sdk · Pagewright</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<main class="demo-docs glass">
+<p class="docs-nav"><a href="../">Back to the demo</a> · <a href="./index.html">Docs home</a></p>
+<h1>SDK and kit</h1>
+<p>Pages import components from <code>@pagewright/sdk</code>. React hooks may be imported from <code>react</code> or re-exported by the SDK.</p>
+<p>The kit owns layout, type, color, and controls. Pages must not use raw HTML, <code>className</code>, or <code>style</code>.</p>
+<h2>Page structure</h2>
+<h3>Page</h3>
+<p>Root wrapper. Every page should render one <code>Page</code>.</p>
+<h3>PageHeader</h3>
+<p><code>title</code> is required. Optional <code>kicker</code>, <code>summary</code>, and <code>meta</code>. This is the page heading.</p>
+<h3>Headline</h3>
+<p>Secondary heading.</p>
+<h3>Section</h3>
+<p><code>title</code> plus children.</p>
+<h3>Body</h3>
+<p>Paragraph text.</p>
+<h2>Layout</h2>
+<ul>
+<li><code>Columns</code> and <code>Grid</code> place children in a responsive grid.</li>
+<li><code>Stack</code> stacks children vertically.</li>
+<li><code>Row</code> places children in a wrapping row.</li>
+<li><code>Rule</code> draws a divider.</li>
+<li><code>Card</code> is a titled or untitled panel.</li>
+</ul>
+<h2>Data display</h2>
+<ul>
+<li><code>Stat</code> takes <code>label</code>, <code>value</code>, and optional <code>hint</code>.</li>
+<li><code>Table</code> takes <code>columns</code> and <code>rows</code>.</li>
+<li><code>Chart</code> takes <code>label</code> and <code>items</code> of <code>{ label, value, max? }</code>.</li>
+<li><code>List</code> takes <code>items</code>.</li>
+<li><code>Badge</code> is a short status label.</li>
+<li><code>Code</code> renders a string as preformatted text.</li>
+<li><code>Callout</code> takes optional <code>title</code> and <code>tone</code> of <code>info</code>, <code>warn</code>, or <code>bad</code>.</li>
+</ul>
+<h2>Controls</h2>
+<ul>
+<li><code>Button</code> needs visible children. Optional <code>onClick</code>, <code>variant</code>, and <code>disabled</code>.</li>
+<li><code>TextField</code> takes <code>label</code>, <code>value</code>, and <code>onChange(value)</code>.</li>
+<li><code>NumberField</code> takes <code>label</code>, <code>value</code>, and <code>onChange(value)</code>.</li>
+<li><code>Select</code> takes <code>label</code>, <code>value</code>, <code>options</code>, and <code>onChange(value)</code>.</li>
+<li><code>Checkbox</code> takes <code>label</code>, <code>checked</code>, and <code>onChange(checked)</code>.</li>
+<li><code>Checklist</code> takes <code>items</code>, <code>values</code>, and <code>onChange(id, checked)</code>.</li>
+</ul>
+<h2>Capabilities</h2>
+<h3>usePageStore</h3>
+<pre><code>const [acked, setAcked] = usePageStore("acked", false);</code></pre>
+<p>Requires <code>page.kv</code> in the manifest. The host stores values per page. Preview frames may deny storage.</p>
+<h3>ExternalLink and openExternal</h3>
+<pre><code>&lt;ExternalLink href="https://example.com/status"&gt;Open the status page&lt;/ExternalLink&gt;</code></pre>
+<p>Requires <code>nav.external</code>. The host shows the real URL and asks the person to confirm.</p>
+<h2>Example</h2>
+<pre><code>import { Page, PageHeader, Grid, Stat, Chart, Section } from "@pagewright/sdk";
+
+export default function Health() {
+  return (
+    &lt;Page&gt;
+      &lt;PageHeader kicker="Platform" title="Service health" summary="On-call board." /&gt;
+      &lt;Grid&gt;
+        &lt;Stat label="Open incidents" value={2} /&gt;
+        &lt;Stat label="p95 latency" value="312 ms" /&gt;
+      &lt;/Grid&gt;
+      &lt;Section title="Latency"&gt;
+        &lt;Chart label="p95 latency" items={[{ label: "Gateway", value: 312, max: 500 }]} /&gt;
+      &lt;/Section&gt;
+    &lt;/Page&gt;
+  );
+}</code></pre>
+</main>
+</body>
+</html>
