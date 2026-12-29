@@ -1,0 +1,8 @@
+node_modules
+dist
+web-dist
+demo-dist
+data
+.git
+test-results
+*.tar.gz

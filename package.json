@@ -1,0 +1,48 @@
+{
+  "name": "pagewright",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted enterprise wiki where every page is a sandboxed React app, authored over MCP and published only after a second person approves it.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server/index.ts",
+    "dev:web": "vite --config vite.web.config.ts",
+    "build": "npm run build:web && npm run build:server && npm run copy:fonts",
+    "build:web": "vite build --config vite.web.config.ts",
+    "build:server": "tsc -p tsconfig.server.json",
+    "copy:fonts": "tsx scripts/copy-fonts.ts",
+    "build:demo": "tsx scripts/build-demo-samples.ts && vite build --config vite.demo.config.ts && tsx scripts/finish-demo.ts",
+    "ci": "npm run typecheck && npm test && npm run build && npm run test:e2e && npm run build:demo && npm run test:demo",
+    "start": "node dist/server/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "test": "tsx --test test/unit/*.test.ts",
+    "test:e2e": "tsx scripts/ensure-web-build.ts && tsx --test test/e2e/*.test.ts",
+    "test:demo": "tsx scripts/ensure-demo-build.ts && tsx test/demo/browser.ts",
+    "test:all": "npm run typecheck && npm test && npm run build && npm run test:e2e && npm run build:demo && npm run test:demo"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "esbuild": "^0.28.2",
+    "hono": "^4.11.4",
+    "jose": "^6.1.3",
+    "openid-client": "^6.9.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.3",
+    "@vitejs/plugin-react": "^5.1.2",
+    "playwright": "^1.57.0",
+    "tsx": "^4.21.0",
+    "vite": "^7.3.1"
+  }
+}

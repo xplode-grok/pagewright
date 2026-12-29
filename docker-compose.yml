@@ -1,0 +1,18 @@
+services:
+  pagewright:
+    build: .
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      NODE_ENV: development
+      PAGEWRIGHT_DEV_OIDC: "1"
+      PAGEWRIGHT_PUBLIC_URL: http://127.0.0.1:8787
+      PAGEWRIGHT_BIND: "0.0.0.0"
+      PAGEWRIGHT_DATA_DIR: /data
+      PAGEWRIGHT_SECRET: local-dev-only-not-for-production
+    volumes:
+      - pagewright-data:/data
+    user: "1000:1000"
+
+volumes:
+  pagewright-data:

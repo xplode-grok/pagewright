@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+*.sqlite
+*.sqlite-journal
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+.vite/
+demo-dist/
+web-dist/
